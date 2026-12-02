@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة الإدارة</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--text:#1d2433;--muted:#6b7385;--brand:#0f766e;--line:#e4e0d6}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1419;--card:#18202a;--text:#e8ecf2;--muted:#93a0b4;--brand:#2dd4bf;--line:#2a3441}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.7;padding:16px}
+.w{max-width:760px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}
+h1{font-size:1.5rem;margin:8px 0}h2{font-size:1.1rem;margin:0 0 8px}
+label{display:block;margin:8px 0 3px;font-size:.9rem}
+input,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit;direction:ltr;text-align:left}
+.aff{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px;margin-bottom:8px}
+@media(max-width:560px){.aff{grid-template-columns:1fr}}
+.aff input{direction:rtl;text-align:right}.aff input:last-child{direction:ltr;text-align:left}
+.btn{background:var(--brand);color:#fff;border:0;padding:10px 16px;border-radius:10px;cursor:pointer;font:inherit;font-weight:bold;margin-top:8px}
+@media (prefers-color-scheme:dark){.btn{color:#0f1419}}
+.btn.alt{background:transparent;color:var(--text);border:1px solid var(--line)}
+textarea{min-height:240px;font-family:Consolas,monospace;font-size:.85rem}
+.note{color:var(--muted);font-size:.88rem}
+a{color:var(--brand)}
+</style>
+</head>
+<body>
+<div class="w">
+  <h1>⚙️ لوحة الإدارة</h1>
+  <p class="note">الموقع ثابت (GitHub Pages) فلا يوجد خادم لحفظ التعديلات. املأ الحقول، انسخ الكود الناتج، والصقه مكان كتلة <b>CONFIG</b> داخل <code>index.html</code> ثم احفظ وارفع الملف. هذه الصفحة لا تحتوي أي بيانات حساسة. <a href="index.html">← الموقع</a></p>
+
+  <div class="card">
+    <h2>الإعلانات والدعم</h2>
+    <label for="a1">AdSense ID (ca-pub-...)</label><input id="a1">
+    <label for="a2">رقم وحدة الإعلان</label><input id="a2">
+    <label for="a3">رابط Formspree للبريد</label><input id="a3" placeholder="https://formspree.io/f/xxxx">
+    <label for="a4">رابط الدعم / التبرع</label><input id="a4" placeholder="https://buymeacoffee.com/...">
+  </div>
+
+  <div class="card">
+    <h2>روابط الشراكة (الاسم · الوصف · الرابط)</h2>
+    <div id="rows"></div>
+    <button class="btn alt" id="add" type="button">+ إضافة رابط</button>
+  </div>
+
+  <button class="btn" id="go" type="button">توليد الكود</button>
+  <div class="card">
+    <h2>الكود الناتج</h2>
+    <textarea id="out" readonly></textarea>
+    <button class="btn alt" id="cp" type="button">نسخ</button>
+    <span class="note" id="msg"></span>
+  </div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(i){return document.getElementById(i)};
+  function row(t,d,u){
+    var r=document.createElement("div");r.className="aff";
+    [["العنوان",t],["الوصف",d],["https://...",u]].forEach(function(x){
+      var i=document.createElement("input");i.placeholder=x[0];i.value=x[1]||"";r.appendChild(i)});
+    $("rows").appendChild(r);
+  }
+  row("استضافة مواقع","ابدأ موقعك الخاص بسعر مناسب","");
+  row("مدير كلمات مرور","احمِ حساباتك كلها بمكان واحد","");
+  row("خدمة VPN","تصفّح بخصوصية وأمان","");
+  $("add").onclick=function(){row("","","")};
+  $("go").onclick=function(){
+    var aff=[];
+    document.querySelectorAll("#rows .aff").forEach(function(r){
+      var v=r.querySelectorAll("input");
+      var u=v[2].value.trim();
+      if(v[0].value.trim()&&/^https?:\/\//.test(u))aff.push({t:v[0].value.trim(),d:v[1].value.trim(),u:u});
+    });
+    var c={ADSENSE_ID:$("a1").value.trim(),AD_SLOT:$("a2").value.trim(),FORM_ACTION:$("a3").value.trim(),DONATE_URL:$("a4").value.trim(),AFFILIATES:aff};
+    $("out").value="var CONFIG = "+JSON.stringify(c,null,2)+";";
+    $("msg").textContent=aff.length?"":"لم تُضف أي رابط شراكة صالح (يجب أن يبدأ بـ https)";
+  };
+  $("cp").onclick=function(){
+    var t=$("out");if(!t.value)return;t.select();
+    try{document.execCommand("copy");$("msg").textContent="تم النسخ ✓"}catch(e){$("msg").textContent="انسخ يدوياً"}
+  };
+})();
+</script>
+</body>
+</html>
